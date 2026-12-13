@@ -9,6 +9,9 @@ This is an ongoing process and I will be regularly adding to this repository
 ### TrimWav.py
 Shorten a .wav file by trimming the start and end of the audio file
 
+### normalize_audio.py
+Uses peak amplitude normalization on audio files in a directory, stores a copy of them
+
 ## Datascience
 ### clusterPoints.py
 Cluster points based on proximity using the DBSCAN algorithm

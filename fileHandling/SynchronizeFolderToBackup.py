@@ -24,13 +24,19 @@ def check_directories(_source_directory, _target_directory):
 # Get the paths of all files and directories in a given directory (does not include that given directory)
 def get_all_files_and_directories_in_path(_directory_path):
     all_files = []
-    with tqdm(desc="Going through everything in source directory") as pbar:
+    with tqdm(desc="Going through everything in source directory", unit=" items") as pbar:
         for root, dirs, files in os.walk(_directory_path):
             for directory in dirs:
                 all_files.append(os.path.join(root, directory))
             for file in files:
                 all_files.append(os.path.join(root, file))
-            pbar.update(1)
+
+            # Update the progress bar by the number of new items added in this loop
+            items_found = len(dirs) + len(files)
+            pbar.update(items_found)
+
+            # Show the explicit total count at the end of the progress bar
+            pbar.set_postfix(total_found=len(all_files))
 
     return all_files
 
@@ -81,10 +87,20 @@ def sync(_source_directory, _target_directory, _delete):
     if delete:
         delete_new_files(_source_directory, _target_directory)
 
-if __name__=="__main__":
 
-    delete = True # if set to true, we delete any files in target directory which don't have an equivalent in previous
-    source_directory = "path_to_directory_to_backup" # the directory to backup from (will make script exit if it does not exist)
-    target_directory = "path_to_directory_to_store_the_backup" # the directory to backup to
+if __name__ == "__main__":
+    delete = False # if set to true, we delete any files in target directory which don't have an equivalent in previous
+    source_directory = "D:/AssetSorter" # the directory to backup from (will make script exit if it does not exist)
+    target_directory = "E:/AssetSorter" # the directory to backup to
 
-    sync(source_directory, target_directory, delete)
+    # specifically for wikipedia articles
+    all_directories = os.listdir(source_directory)
+
+    start_i = 0 # the starting directory
+    print(f"Starting at {start_i}, {all_directories[start_i]} until {len(all_directories)}")
+    all_directories = all_directories[start_i:]
+
+    for i_dir, dir_cur in enumerate(all_directories):
+        print(f"we are currently at {dir_cur}, {i_dir + start_i} / {len(all_directories) + start_i}")
+
+        sync(source_directory + f"/{dir_cur}", target_directory, delete)

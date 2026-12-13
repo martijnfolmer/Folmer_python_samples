@@ -32,8 +32,8 @@ def delete_everything(root_dir, n_verbose=1):
 
 
 if __name__ == "__main__":
-    TARGET_DIR = "images2"      # which directory to delete
-    N_VERBOSE = 2               # how often to print where we are
+    TARGET_DIR = "D:\Wikipedia\Articles"      # which directory to delete
+    N_VERBOSE = 1000               # how often to print where we are
 
     delete_everything(TARGET_DIR, N_VERBOSE)
 
