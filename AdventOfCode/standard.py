@@ -33,6 +33,138 @@ def read_lines(_txt_path: str) -> list[str]:
         return [line.rstrip("\n") for line in f]
 
 
+# =============================================================================
+# SECTION: Permutation
+# =============================================================================
+def permutations_without_replacement_fixed_length(items: list, r: int) -> list:
+    """Generate all permutations of a fixed length r without repeating elements.
+
+    Each element from items can appear at most once in a given permutation.
+    Order matters, so [1, 2] and [2, 1] are treated as distinct.
+
+    Args:
+        items (list): The sequence of elements to permute.
+        r (int): The exact length of each permutation. Should be non-negative.
+
+    Returns:
+        list[list]: A list of all permutations of length r. Returns [[]]
+            if r is 0, or [] if r exceeds len(items).
+
+    Examples:
+        permutations_without_replacement_fixed_length([1, 2, 3], 2)
+        [[1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]]
+        permutations_without_replacement_fixed_length(['a', 'b'], 0)
+        [[]]
+    """
+    if r == 0:
+        return [[]]
+
+    result = []
+    for i, item in enumerate(items):
+        # Create a new list excluding the current item at index i
+        remaining_items = items[:i] + items[i + 1:]
+        for perm in permutations_without_replacement_fixed_length(remaining_items, r - 1):
+            result.append([item] + perm)
+    return result
+
+
+def permutations_without_replacement_non_fixed_length(items: list, r: int) -> list:
+    """Generate all permutations of length 0 up to r without repeating elements.
+
+    Each element from items can appear at most once in a given permutation.
+    Includes the empty permutation [] as well as all shorter permutations
+    up to length r
+
+    Args:
+        items (list): The sequence of elements to permute.
+        r (int): The maximum length of each permutation. Should be non-negative
+
+    Returns:
+        list[list]: A list of all permutations with lengths ranging from 0
+            to r, inclusive.
+
+    Examples:
+        permutations_without_replacement_non_fixed_length([1, 2], 2)
+        [[], [1], [1, 2], [2], [2, 1]]
+        permutations_without_replacement_non_fixed_length(['a', 'b'], 1)
+        [[], ['a'], ['b']]
+    """
+    if r == 0:
+        return [[]]
+
+    result = [[]]  # Start by including the empty permutation
+    for i, item in enumerate(items):
+        remaining_items = items[:i] + items[i + 1:]
+        for perm in permutations_without_replacement_non_fixed_length(remaining_items, r - 1):
+            result.append([item] + perm)
+    return result
+
+
+def permutations_with_replacement_fixed_length(items: list, r: int) -> list:
+    """Generate all permutations of a fixed length with repeating elements allowed.
+
+    Each element from items can be chosen multiple times in the same
+    permutation
+
+    Args:
+        items (list): The sequence of elements to permute
+        r (int): The exact length of each permutation. Should be non-negative
+
+    Returns:
+        list[list]: A list of all permutations of length r, allowing
+            repeated elements. Returns [[]] if r is 0.
+
+    Examples:
+        permutations_with_replacement_fixed_length([1, 2], 2)
+        [[1, 1], [1, 2], [2, 1], [2, 2]]
+        permutations_with_replacement_fixed_length(['a', 'b'], 0)
+        [[]]
+    """
+    if r == 0:
+        return [[]]
+
+    result = []
+    for item in items:
+        for perm in permutations_with_replacement_fixed_length(items, r - 1):
+            result.append([item] + perm)
+    return result
+
+
+def permutations_with_replacement_non_fixed_length(items: list, r: int) -> list:
+    """Generate all permutations of length 0 up to r with repeating elements allowed
+
+    Each element from items can be chosen multiple times in the same
+    permutation. Includes all permutations of size 0, 1, ..., r without
+    producing duplicate shorter permutations.
+
+    Args:
+        items (list): The sequence of elements to permute.
+        r (int): The maximum length of each permutation. Should be non-negative.
+
+    Returns:
+        list[list]: A list of all permutations with lengths ranging from 0
+            to r, inclusive, ordered from shortest to longest.
+
+    Examples:
+        permutations_with_replacement_non_fixed_length([1, 2], 2)
+        [[], [1], [2], [1, 1], [2, 1], [1, 2], [2, 2]]
+        permutations_with_replacement_non_fixed_length(['a', 'b'], 1)
+        [[], ['a'], ['b']]
+    """
+    if r == 0:
+        return [[]]
+
+    shorter_perms = permutations_with_replacement_non_fixed_length(items, r - 1)
+    result = list(shorter_perms)  # Keep all shorter permutations once (including [])
+
+    for perm in shorter_perms:
+        if len(perm) == r - 1:  # Only extend the longest ones to avoid duplicates
+            for item in items:
+                result.append([item] + perm)
+
+    return result
+
+
 # ==============================================================================
 # SECTION: Strings
 # ==============================================================================
@@ -633,6 +765,10 @@ def floyd_warshall(graph: Sequence[Sequence[Number]]) -> list[list[float]]:
                     dist[i][j] = dist[i][k] + dist[k][j]
 
     return dist
+
+
+
+
 
 
 if __name__ == "__main__":
